@@ -17,6 +17,7 @@ vim.opt.relativenumber = true
 vim.opt.cursorline = true
 vim.opt.termguicolors = true
 vim.opt.signcolumn = "yes"
+vim.opt.colorcolumn = "80"
 vim.opt.wrap = false
 
 -- Indentation
@@ -29,7 +30,7 @@ vim.opt.smartindent = true
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.incsearch = true
-vim.opt.hlsearch = truj
+vim.opt.hlsearch = true
 
 -- Files
 vim.opt.fileformats = {"unix", "dos"}
@@ -38,7 +39,13 @@ vim.opt.swapfile = false
 vim.opt.backup = false
 vim.opt.undofile = true
 
--- Clipboard
+-- Clipboard: direct Windows clipboard bridge, independent of WSLg/X11.
+vim.g.clipboard = {
+  name = "Windows clipboard",
+  copy = { ["+"] = "wsl-copy", ["*"] = "wsl-copy" },
+  paste = { ["+"] = "wsl-paste", ["*"] = "wsl-paste" },
+  cache_enabled = 0,
+}
 vim.opt.clipboard = "unnamedplus"
 
 -- Splits
@@ -70,5 +77,4 @@ local map = vim.keymap.set
 map("n", "<leader>w", ":w<CR>", { desc = "Save file" })
 map("n", "<leader>q", ":q<CR>", { desc = "Quit" })
 map("n", "<leader>h", ":nohlsearch<CR>", { desc = "Clear search highlight" })
-
 
