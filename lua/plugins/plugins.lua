@@ -2,7 +2,7 @@
 return {
   { "folke/lazy.nvim" },
 
-  { "nvim-tree/nvim-tree.lua", opts = { view = { width = 50, signcolumn = "yes"}}},
+  { "nvim-tree/nvim-tree.lua", opts = { view = { width = 30, signcolumn = "yes"}}},
 
   { "mason-org/mason.nvim", opts = {}, },
 
@@ -47,16 +47,40 @@ return {
     },
   },
 
+  -- nvim-treesitter `main` is a full rewrite for Neovim 0.12+ (the old `master`
+  -- branch is frozen and breaks on 0.12+ with "attempt to call method 'range'").
+  -- Requires: tree-sitter-cli >= 0.26.1 (built with cargo, NOT npm) and a C compiler.
+  -- It does not support lazy-loading, and highlighting/indent are opt-in per
+  -- filetype (below) instead of the old `opts.highlight.enable`.
   { "nvim-treesitter/nvim-treesitter",
-    build = ":TSUpdate", event = { "BufReadPost", "BufNewFile" },
-    opts  = {
-      auto_install = true,
-      highlight = { enable = true, additional_vim_regex_highlighting = false,},
-      indent    = { enable = true },
-      ensure_installed = {
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
+    config = function()
+      local ts = require("nvim-treesitter")
+      ts.setup({})
+
+      -- No-op for parsers that are already installed.
+      ts.install({
         "bash", "vim", "vimdoc", "json", "yaml", "toml", "dockerfile",
-        "lua", "go", "python", "javascript", "typescript", "rust" },
-    },
+        "lua", "go", "gomod", "python", "javascript", "typescript", "rust",
+        "markdown", "markdown_inline", "helm", "hcl", "terraform", "sql",
+        "templ", "make", "diff",
+      })
+
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(args)
+          -- Fails quietly for filetypes without an installed parser.
+          if not pcall(vim.treesitter.start, args.buf) then
+            return
+          end
+          local lang = vim.treesitter.language.get_lang(args.match) or args.match
+          if vim.treesitter.query.get(lang, "indents") then
+            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
+      })
+    end,
   },
 
 
